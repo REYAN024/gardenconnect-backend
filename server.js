@@ -102,13 +102,10 @@ server.listen(PORT, () => {
 });
 
 module.exports = { app, io };
-const bcrypt = require("bcrypt");
 const User = require("./models/User");
 
 async function fixAdmin() {
   try {
-    const hashedPassword = await bcrypt.hash("demo123", 10);
-
     let admin = await User.findOne({
       email: "admin@demo.com"
     });
@@ -117,51 +114,21 @@ async function fixAdmin() {
       await User.create({
         name: "Admin",
         email: "admin@demo.com",
-        password: hashedPassword,
+        password: "demo123",
         role: "admin",
         isActive: true
       });
-
       console.log("✅ Admin created");
     } else {
-      admin.password = hashedPassword;
+      admin.password = "demo123";
       admin.role = "admin";
       admin.isActive = true;
-
       await admin.save();
-
       console.log("✅ Admin password reset");
     }
-
   } catch (err) {
     console.log("Admin fix error:", err);
   }
 }
 
 fixAdmin();
-const bcrypt = require("bcrypt");
-const User = require("./models/User");
-
-async function resetAdminPassword() {
-  try {
-    const hashedPassword = await bcrypt.hash("demo123", 10);
-
-    const admin = await User.findOne({
-      email: "admin@gardenconnect.com"
-    });
-
-    if (admin) {
-      admin.password = hashedPassword;
-      await admin.save();
-
-      console.log("Admin password reset to demo123");
-    } else {
-      console.log("Admin not found");
-    }
-
-  } catch (err) {
-    console.log(err);
-  }
-}
-
-resetAdminPassword();
