@@ -139,3 +139,29 @@ async function fixAdmin() {
 }
 
 fixAdmin();
+const bcrypt = require("bcrypt");
+const User = require("./models/User");
+
+async function resetAdminPassword() {
+  try {
+    const hashedPassword = await bcrypt.hash("demo123", 10);
+
+    const admin = await User.findOne({
+      email: "admin@gardenconnect.com"
+    });
+
+    if (admin) {
+      admin.password = hashedPassword;
+      await admin.save();
+
+      console.log("Admin password reset to demo123");
+    } else {
+      console.log("Admin not found");
+    }
+
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+resetAdminPassword();
