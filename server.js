@@ -4,25 +4,25 @@
 // ═══════════════════════════════════════════════════════
 
 require('dotenv').config();
-const express     = require('express');
-const http        = require('http');
-const cors        = require('cors');
-const rateLimit   = require('express-rate-limit');
-const { Server }  = require('socket.io');
+const express = require('express');
+const http = require('http');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const { Server } = require('socket.io');
 
-const connectDB   = require('./config/db');
+const connectDB = require('./config/db');
 const { initSocket } = require('./socket/socketHandler');
 
 // ── Routes ──────────────────────────────────────────
-const authRoutes    = require('./routes/authRoutes');
+const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
-const orderRoutes   = require('./routes/orderRoutes');
-const adminRoutes   = require('./routes/adminRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
-const reviewRoutes  = require('./routes/reviewRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
 
 // ── App setup ────────────────────────────────────────
-const app    = express();
+const app = express();
 const server = http.createServer(app);
 
 const io = new Server(server, {
@@ -65,12 +65,12 @@ const authLimiter = rateLimit({
 });
 
 // ── Routes ────────────────────────────────────────────
-app.use('/api/auth',     authLimiter, authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/products', productRoutes);
-app.use('/api/orders',   orderRoutes);
-app.use('/api/admin',    adminRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
-app.use('/api/reviews',  reviewRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // ── Health Check ──────────────────────────────────────
 app.get('/api/health', (req, res) => {
@@ -102,3 +102,40 @@ server.listen(PORT, () => {
 });
 
 module.exports = { app, io };
+const bcrypt = require("bcrypt");
+const User = require("./models/User");
+
+async function fixAdmin() {
+  try {
+    const hashedPassword = await bcrypt.hash("demo123", 10);
+
+    let admin = await User.findOne({
+      email: "admin@demo.com"
+    });
+
+    if (!admin) {
+      await User.create({
+        name: "Admin",
+        email: "admin@demo.com",
+        password: hashedPassword,
+        role: "admin",
+        isActive: true
+      });
+
+      console.log("✅ Admin created");
+    } else {
+      admin.password = hashedPassword;
+      admin.role = "admin";
+      admin.isActive = true;
+
+      await admin.save();
+
+      console.log("✅ Admin password reset");
+    }
+
+  } catch (err) {
+    console.log("Admin fix error:", err);
+  }
+}
+
+fixAdmin();
